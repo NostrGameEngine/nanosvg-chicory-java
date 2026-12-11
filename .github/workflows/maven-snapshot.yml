@@ -32,8 +32,9 @@ jobs:
       - name: Publish snapshot
         if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.NGE_PUBLISH_SNAPSHOTS == 'true'
         env:
+          ORG_GRADLE_PROJECT_ngeRegistryToken: ${{ secrets.NGE_MAVEN_PUBLISH_TOKEN }}
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: ./gradlew --no-daemon publishMavenPublicationToSonatypeSnapshotsRepository --console=plain
+        run: ./gradlew --no-daemon publishMavenPublicationToSonatypeSnapshotsRepository --console=plain ${{ secrets.NGE_MAVEN_PUBLISH_TOKEN != '' && 'publishAllPublicationsToNgeRegistryRepository' || '' }}

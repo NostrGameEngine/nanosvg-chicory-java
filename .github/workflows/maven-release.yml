@@ -44,6 +44,7 @@ jobs:
 
       - name: Stage or publish the stable artifacts
         env:
+          ORG_GRADLE_PROJECT_ngeRegistryToken: ${{ github.event_name == 'release' && secrets.NGE_MAVEN_PUBLISH_TOKEN || '' }}
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
@@ -53,4 +54,4 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == release ]]; then
             staging_task=closeAndReleaseSonatypeStagingRepository
           fi
-          ./gradlew --no-daemon clean build publishToSonatype "$staging_task" -PreleaseVersion="$RELEASE_VERSION" --console=plain
+          ./gradlew --no-daemon clean build publishToSonatype "$staging_task" -PreleaseVersion="$RELEASE_VERSION" --console=plain ${{ github.event_name == 'release' && secrets.NGE_MAVEN_PUBLISH_TOKEN != '' && 'publishAllPublicationsToNgeRegistryRepository' || '' }}
