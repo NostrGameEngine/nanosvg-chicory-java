@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - '**'
+  pull_request:
 
 permissions:
   contents: read
@@ -25,10 +26,14 @@ jobs:
           java-version: 21
           cache: gradle
 
+      - name: Verify the build
+        run: ./gradlew --no-daemon clean build --console=plain
+
       - name: Publish snapshot
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.NGE_PUBLISH_SNAPSHOTS == 'true'
         env:
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: ./gradlew --no-daemon clean build publishMavenPublicationToSonatypeSnapshotsRepository --console=plain
+        run: ./gradlew --no-daemon publishMavenPublicationToSonatypeSnapshotsRepository --console=plain
